@@ -45,15 +45,17 @@ class RecipeController extends Controller
 
     public function store(Request $request) // done
     {
+        // The form posts lowercase values; the DB enum is capitalised. Normalise, then whitelist.
+        $request->merge(['difficulty' => ucfirst(strtolower((string) $request->difficulty))]);
         // Validate the incoming request data
         $request->validate([
             'name' => 'required',
             'ingredients' => 'required',
-            'cooking_time' => 'required',
+            'cooking_time' => 'required|integer|min:1|max:10000',
             'cuisine_type' => 'required',
             'instructions' => 'required',
-            'difficulty' => 'required',
-            'image' => 'required|image|max:2048', // Assuming image size limit is 2MB
+            'difficulty' => 'required|in:Easy,Medium,Hard',
+            'image' => 'required|image|mimes:jpeg,png,jpg,gif|max:2048', // Assuming image size limit is 2MB
             'categories' => 'required|array|min:1', // At least one category must be selected
             'categories.*' => 'exists:categories,id', // Ensure each category exists in the categories table
         ]);
@@ -105,9 +107,8 @@ class RecipeController extends Controller
     public function edit(string $id)
     {
         $recipe = Recipe::findOrFail($id);
-        if(!$recipe){
-            return redirect()->back();
-        }
+        // IDOR fix: only the owner may open the edit form.
+        abort_unless($recipe->user_id === auth()->id(), 403);
         $categories = Category::all();
         return view('recipes.edit', compact('recipe' ,'categories'));
     }
@@ -117,6 +118,7 @@ class RecipeController extends Controller
      */
     public function update(Request $request, $id)
     {
+        $request->merge(['difficulty' => ucfirst(strtolower((string) $request->difficulty))]);
        
         // Validate the request data
         $request->validate([
@@ -124,10 +126,10 @@ class RecipeController extends Controller
             'image' => 'image|mimes:jpeg,png,jpg,gif|max:2048', // Assuming image is optional, adjust validation rules as needed
             'ingredients' => 'required',
             'categories' => 'required|array',
-            'cooking_time' => 'required',
+            'cooking_time' => 'required|integer|min:1|max:10000',
             'cuisine_type' => 'required',
             'instructions' => 'required',
-            'difficulty' => 'required',
+            'difficulty' => 'required|in:Easy,Medium,Hard',
         ]);
 
         // Find the recipe by ID

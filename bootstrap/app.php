@@ -14,5 +14,9 @@ return Application::configure(basePath: dirname(__DIR__))
         //
     })
     ->withExceptions(function (Exceptions $exceptions) {
-        //
+        // Never leak raw SQL / driver messages: log them, show a generic page.
+        $exceptions->render(function (\Illuminate\Database\QueryException $e, \Illuminate\Http\Request $request) {
+            \Illuminate\Support\Facades\Log::error('Database error', ['message' => $e->getMessage(), 'url' => $request->fullUrl()]);
+            return response()->view('errors.500', [], 500);
+        });
     })->create();

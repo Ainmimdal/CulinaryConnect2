@@ -41,7 +41,7 @@ class UserController extends Controller
     public function show(string $id)
     {
         //
-        $user = User::find($id);
+        $user = User::findOrFail($id);
         $userHimSelf = $user;
         return view('profile' , compact('userHimSelf'));
     }
@@ -51,8 +51,9 @@ class UserController extends Controller
      */
     public function edit(string $id)
     {
-        //
-        $user = User::find($id);
+        // IDOR fix: users may only open their own edit form.
+        abort_unless((int) $id === auth()->id(), 403);
+        $user = User::findOrFail($id);
         return view('edit_profile' , compact('user'));
     }
 
@@ -63,8 +64,9 @@ class UserController extends Controller
     public function update(Request $request, string $id)
     {
         $request->validate([
-            'name' =>"required",
-            "email" =>"required"
+            'name'  => 'required|string|max:255',
+            'email' => 'required|email|max:255|unique:users,email,' . (int) $id,
+            'image' => 'nullable|image|mimes:jpeg,png,jpg,gif|max:2048',
         ]);
         // Step 1: Check if the user is updating their own profile
         if ($request->user()->id != $id) {
@@ -96,10 +98,11 @@ class UserController extends Controller
     }
     public function updateprofilePrivacy(Request $request, string $id){
         $request->validate([
-            'old' =>"required",
-            "new" =>"required"
+            'old' => 'required',
+            'new' => 'required|string|min:8|max:255',
         ]);
-        // Retrieve the user by ID
+        // IDOR fix: a user may only change their own password.
+        abort_unless((int) $id === auth()->id(), 403);
         $user = User::findOrFail($id);
 
         // Check if the old password matches the current password

@@ -30,12 +30,13 @@ class FavoriteController extends Controller
     {
         // Validate the incoming request data
         $request->validate([
-            'user_id' => 'required|exists:users,id',
             'recipe_id' => 'required|exists:recipes,id',
         ]);
     
-        // Check if the favorite already exists for the user and recipe
-        $existingFavorite = Favorite::where('user_id', $request->user_id)
+        // IDOR fix: never trust a client-supplied user_id; use the session user.
+        $userId = auth()->id();
+
+        $existingFavorite = Favorite::where('user_id', $userId)
             ->where('recipe_id', $request->recipe_id)
             ->first();
     
@@ -47,7 +48,7 @@ class FavoriteController extends Controller
     
         // Create a new favorite
         $favorite = Favorite::create([
-            'user_id' => $request->user_id,
+            'user_id' => $userId,
             'recipe_id' => $request->recipe_id,
         ]);
     

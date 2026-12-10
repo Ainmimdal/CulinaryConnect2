@@ -33,7 +33,8 @@ class ReviewController extends Controller
         //dd($request->all());
         // Validate the request data
         $request->validate([
-            'review_text' => 'required',
+            'review_text' => 'required|string|max:5000',
+            'recipe_id' => 'required|integer|exists:recipes,id',
         ]);
         
         // Create a new review

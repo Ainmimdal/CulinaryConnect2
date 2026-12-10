@@ -42,6 +42,7 @@ class RatingController extends Controller
         //dd($request->all());
         $request->validate([
             'rating' => 'required|integer|min:1|max:100',
+            'recipe_id' => 'required|integer|exists:recipes,id',
         ]);
 
         // Get the user's ID from the authenticated user

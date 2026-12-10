@@ -15,6 +15,10 @@ use Illuminate\Support\Facades\Route;
 use Illuminate\Support\Facades\Notification;
 use Illuminate\Support\Facades\Auth;
 
+// Only numeric IDs ever reach a controller; anything else is a 404 before any query runs.
+Route::pattern('id', '[0-9]+');
+Route::pattern('recipe', '[0-9]+');
+
 Route::prefix('/')->group(function(){
     Route::get('/', [HomeController::class, 'index'])->name('index');
     Route::post('/search', [HomeController::class, 'search'])->name('search');
@@ -72,12 +76,7 @@ Route::prefix('/review')->middleware('auth')->group(function (){
 });
 
 
-//route for testing the custom mail notification 
-Route::get('/mailing' , function(){
-    $recipe = Recipe::first(); // Get the first recipe for demonstration
-
-    Notification::send(User::all() , new NewRecipeNotification($recipe));
-});
+// Removed: the unauthenticated /mailing test route let anyone trigger a notification to every user.
 
 
 Auth::routes();

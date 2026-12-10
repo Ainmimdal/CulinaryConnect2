@@ -39,7 +39,7 @@
           <select name="level">
             <option value="">Select recipe level</option>
             <option value="easy">easy</option>
-            <option value="meduim">meduim</option>
+            <option value="medium">medium</option>
             <option value="hard">hard</option>            
          </select>
 
