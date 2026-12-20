@@ -1,7 +1,7 @@
 @extends('layouts.app')
 
 @section('styles')
-    <!-- Additional styles for this page -->
+    {{-- Additional styles for this page --}}
     <style>
         .card-header img {
             float: right;

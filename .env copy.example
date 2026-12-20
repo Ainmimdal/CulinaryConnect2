@@ -62,3 +62,6 @@ AWS_BUCKET=
 AWS_USE_PATH_STYLE_ENDPOINT=false
 
 VITE_APP_NAME="${APP_NAME}"
+
+# Optional: password for demo/seeded users (leave empty to use a random one)
+SEED_USER_PASSWORD=

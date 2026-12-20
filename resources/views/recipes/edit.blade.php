@@ -17,23 +17,23 @@
     <form action="{{ route('updatingRecipe' , ['id' => $recipe->id]) }}" method="post" enctype="multipart/form-data">
         @csrf
         @method('PUT')
-        <!-- Input for the name (required) -->
+        {{-- Input for the name (required) --}}
         <div class="form-group">
             <label for="name">Name</label>
             <input type="text" class="form-control" id="name" name="name" value="{{ $recipe->name }}" required>
         </div>
-        <!-- Input for the image of the recipe (required) -->
+        {{-- Input for the image of the recipe (required) --}}
         <div class="form-group">
             <label for="image">Image <span style="color: rgb(130, 104, 71)">(not requied)</span></label>
             <input type="file" class="form-control-file" id="image" name="image">
         </div>
-        <!-- Input for the ingredients (required) -->
+        {{-- Input for the ingredients (required) --}}
         <div class="form-group">
             <label for="ingredients">Ingredients</label>
             <textarea class="form-control" id="ingredients" name="ingredients" rows="3"
                 required>{{ $recipe->ingredients }}</textarea>
         </div>
-        <!-- Input for selecting categories -->
+        {{-- Input for selecting categories --}}
         <div class="form-group">
             <label for="categories">Categories or <a href="{{ route('create-category') }}">add category</a></label>
             <select class="form-control" id="categories" name="categories[]" multiple required>
@@ -47,13 +47,13 @@
             <small class="form-text text-muted">Hold down the Ctrl (Windows) / Command (Mac) button to select multiple
                 options.</small>
         </div>
-        <!-- Input for selecting the cooking time (required) -->
+        {{-- Input for selecting the cooking time (required) --}}
         <div class="form-group">
             <label for="cooking_time">Cooking Time (minutes)</label>
             <input type="number" class="form-control" id="cooking_time" name="cooking_time"
                 value="{{ $recipe->cooking_time }}" required>
         </div>
-        <!-- Input for selecting the cuisine type (required) -->
+        {{-- Input for selecting the cuisine type (required) --}}
         <div class="form-group">
             <label for="cuisine_type">Cuisine Type</label>
             <select class="form-control" id="cuisine_type" name="cuisine_type" required>
@@ -65,13 +65,13 @@
                 <option value="Arabic" {{ $recipe->cuisine_type === 'Arabic' ? 'selected' : '' }}>Arabic</option>
             </select>
         </div>
-        <!-- Input for the instructions (required) -->
+        {{-- Input for the instructions (required) --}}
         <div class="form-group">
             <label for="instructions">Instructions</label>
             <textarea class="form-control" id="instructions" name="instructions" rows="5"
                 required>{{ $recipe->instructions }}</textarea>
         </div>
-        <!-- Input for the difficulty level (required) -->
+        {{-- Input for the difficulty level (required) --}}
         <div class="form-group">
             <label for="difficulty">Difficulty Level</label>
             <select class="form-control" id="difficulty" name="difficulty" required>
@@ -81,7 +81,7 @@
                 <option value="hard" {{ $recipe->difficulty == 'Hard' ? 'selected' : '' }}>Hard</option>
             </select>
         </div>
-        <!-- Submit button -->
+        {{-- Submit button --}}
         <button type="submit" class="btn btn-primary">Save</button>
     </form>
 </div>

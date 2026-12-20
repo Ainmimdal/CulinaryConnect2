@@ -1,6 +1,6 @@
 @extends('layouts.app')
 @section('styles')
-<!-- -->
+{{-- --}}
 @endsection
 @section('content')
 <div class="container">
@@ -42,7 +42,6 @@
                         <div class="mb-3">
                             <form action="{{ route('favorite' , ['id' => $recipe->id]) }}" method="post">
                                 @csrf
-                                <input type="hidden" name="user_id" value="{{ auth()->id() }}">
                                 <input type="hidden" name="recipe_id" value="{{ $recipe->id }}">
                                 @if ($recipe->isFavorite())
                                     <button type="submit">REMOVE FROM FAVORITES</button>

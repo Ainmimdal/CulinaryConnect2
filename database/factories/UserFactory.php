@@ -14,7 +14,7 @@ class UserFactory extends Factory
     /**
      * The current password being used by the factory.
      */
-    protected static ?string $password = 'abc123';
+    protected static ?string $password = null;
 
     /**
      * Define the model's default state.
@@ -29,7 +29,7 @@ class UserFactory extends Factory
             'email' => fake()->unique()->safeEmail(),
             'image_path' => $this->faker->imageUrl(),
             'email_verified_at' => now(),
-            'password' => bcrypt(self::$password),
+            'password' => bcrypt(self::$password ??= (config('app.seed_password') ?: Str::random(24))),
             'remember_token' => Str::random(10),
         ];
     }

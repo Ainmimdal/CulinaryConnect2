@@ -7,7 +7,8 @@ use App\Models\Recipe;
 use App\Models\User;
 use App\Notifications\NewRecipeNotification;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Facades\File;
+use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\Notification;
 
 
@@ -107,8 +108,8 @@ class RecipeController extends Controller
     public function edit(string $id)
     {
         $recipe = Recipe::findOrFail($id);
-        // IDOR fix: only the owner may open the edit form.
-        abort_unless($recipe->user_id === auth()->id(), 403);
+        // Only the owner may open the edit form (RecipePolicy::update).
+        Gate::authorize('update', $recipe);
         $categories = Category::all();
         return view('recipes.edit', compact('recipe' ,'categories'));
     }
@@ -125,7 +126,8 @@ class RecipeController extends Controller
             'name' => 'required',
             'image' => 'image|mimes:jpeg,png,jpg,gif|max:2048', // Assuming image is optional, adjust validation rules as needed
             'ingredients' => 'required',
-            'categories' => 'required|array',
+            'categories' => 'required|array|min:1',
+            'categories.*' => 'exists:categories,id',
             'cooking_time' => 'required|integer|min:1|max:10000',
             'cuisine_type' => 'required',
             'instructions' => 'required',
@@ -134,10 +136,8 @@ class RecipeController extends Controller
 
         // Find the recipe by ID
         $recipe = Recipe::findOrFail($id);
-        // Check if the authenticated user owns the recipe
-        if (auth()->user()->id !== $recipe->user_id) {
-            return redirect()->back()->with('error', 'You do not have permission to update this recipe.');
-        }
+        // Only the owner may update the recipe (RecipePolicy::update).
+        Gate::authorize('update', $recipe);
 
         // Update recipe details
         $recipe->name = $request->name;
@@ -149,10 +149,8 @@ class RecipeController extends Controller
 
         // Update image if provided
         if ($request->hasFile('image')) {
-            // Delete old image if exists
-            if ($recipe->image_path) {
-                Storage::delete('public/uploaded_img_recipes/' . $recipe->image_path);
-            }
+            // Remove the old image file from the upload folder
+            $this->deleteUploadedImage('uploaded_img_recipes', $recipe->image_path);
 
             // Store new image
             $new_image_name = uniqid().'-'.time().'.'.$request->image->extension();      
@@ -178,20 +176,30 @@ class RecipeController extends Controller
      */
     public function destroy(Recipe $recipe)
     {
-        // Check if the authenticated user owns the recipe
-        if (auth()->user()->id !== $recipe->user->id) {
-            return redirect()->back()->with('error', 'You do not have permission to delete this recipe.');
-        }
+        // Only the owner may delete the recipe (RecipePolicy::delete).
+        Gate::authorize('delete', $recipe);
 
         // Delete the associated records in the pivot table (recipe_category)
         $recipe->categories()->detach();
 
         // Delete the recipe
         $recipe->delete();
-        Storage::delete('public/uploaded_img_recipes/' . $recipe->image_path);
+        $this->deleteUploadedImage('uploaded_img_recipes', $recipe->image_path);
 
 
         // Redirect back with a success message
         return redirect()->route('myProfile')->with('success', 'Recipe deleted successfully.');
+    }
+
+    /**
+     * Delete a file from one of the upload folders.
+     * basename() strips any ../ so a bad value in the database can never point outside the folder.
+     */
+    private function deleteUploadedImage(string $folder, ?string $name): void
+    {
+        if (!$name) {
+            return;
+        }
+        File::delete(public_path($folder . '/' . basename($name)));
     }
 }

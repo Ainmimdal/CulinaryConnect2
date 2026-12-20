@@ -62,7 +62,7 @@
                     </tr>
                 </thead>
                 <tbody>
-                    <!-- Loop through user's recipes and display them here -->
+                    {{-- Loop through user's recipes and display them here --}}
                     @foreach ($userHimSelf->recipes as $recipe)
                     <tr>
                         <td><img src="{{asset('uploaded_img_recipes/' .  $recipe->image_path)}}" alt="img" width="70px"></td>

@@ -1,0 +1,13 @@
+# Safety net for servers (like XAMPP/htdocs) where the document root is the project folder
+# instead of /public. Everything is sent to /public, so .env, .git, the database file,
+# source code, storage and vendor can never be requested directly.
+# Best practice is still to point the web server document root at /public.
+
+<IfModule mod_rewrite.c>
+    RewriteEngine On
+    RewriteRule ^(.*)$ public/$1 [L]
+</IfModule>
+
+<IfModule mod_autoindex.c>
+    Options -Indexes
+</IfModule>

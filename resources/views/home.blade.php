@@ -7,7 +7,7 @@
    <div class="filteringSorting">
       <form action="{{ route('search') }}" method="POST">
          @csrf
-         <!-- Filter by Cuisine Type -->
+         {{-- Filter by Cuisine Type --}}
          <select name="category">
             <option value="">Select Category</option>
             @foreach ($allCategories as $category)
@@ -15,7 +15,7 @@
             @endforeach
          </select>
 
-         <!-- Filter by Cuisine Type -->
+         {{-- Filter by Cuisine Type --}}
          <select name="cuisine_type">
             <option value="">Select Cuisine Type</option>
             <option value="Italian">Italian</option>
@@ -25,17 +25,17 @@
             <option value="arabic">Arabic</option>
          </select>
 
-         <!-- Filter by Ingredients -->
+         {{-- Filter by Ingredients --}}
          <input type="text" name="ingredients" placeholder="Filter by ingredients">
 
-         <!-- Filter by Cooking Time -->
+         {{-- Filter by Cooking Time --}}
          <select name="cooking_time">
             <option value="">Select Cooking Time</option>
             <option value="30">Under 30 minutes</option>
             <option value="30_to_60">30 to 60 minutes</option>
             <option value="60">Over 60 minutes</option>
          </select>
-          <!-- Filter by level -->
+          {{-- Filter by level --}}
           <select name="level">
             <option value="">Select recipe level</option>
             <option value="easy">easy</option>
@@ -43,7 +43,7 @@
             <option value="hard">hard</option>            
          </select>
 
-         <!-- Submit Button -->
+         {{-- Submit Button --}}
          <button type="submit">Apply Filters</button>
       </form>
       @auth

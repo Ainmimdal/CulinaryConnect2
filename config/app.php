@@ -82,6 +82,10 @@ return [
 
     'fallback_locale' => env('APP_FALLBACK_LOCALE', 'en'),
 
+    // Password for users made by the seeders/factories. Set SEED_USER_PASSWORD in .env if you need a known login;
+    // if it is empty a random password is used, so no default password is stored in the code.
+    'seed_password' => env('SEED_USER_PASSWORD'),
+
     'faker_locale' => env('APP_FAKER_LOCALE', 'en_US'),
 
     /*

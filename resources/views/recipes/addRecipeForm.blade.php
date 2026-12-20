@@ -7,22 +7,22 @@
     <h1>Add a Recipe</h1>
     <form action="{{ route('addrecipe') }}" method="post" enctype="multipart/form-data">
         @csrf
-        <!-- Input for the name (required) -->
+        {{-- Input for the name (required) --}}
         <div class="form-group mb-2">
             <label for="name">Name</label>
             <input type="text" class="form-control" id="name" name="name" required>
         </div>
-        <!-- Input for the image of the recipe (required) -->
+        {{-- Input for the image of the recipe (required) --}}
         <div class="form-group">
             <label for="image">Image</label>
             <input type="file" class="form-control-file" id="image" name="image" required>
         </div>
-        <!-- Input for the ingredients (required) -->
+        {{-- Input for the ingredients (required) --}}
         <div class="form-group mt-2 mb-3">
             <label for="ingredients">Ingredients</label>
             <textarea class="form-control" id="ingredients" name="ingredients" rows="3" required></textarea>
         </div>
-        <!-- Input for selecting categories -->
+        {{-- Input for selecting categories --}}
         <div class="form-group">
             <label for="categories">Categories or <a href="{{route('create-category')}}">add category</a> </label>
             <select class="form-control" id="categories" name="categories[]" multiple required>
@@ -33,12 +33,12 @@
             <small class="form-text text-muted">Hold down the Ctrl (windows) / Command (Mac) button to select multiple
                 options.</small>
         </div>
-        <!-- Input for selecting the cooking time (required) -->
+        {{-- Input for selecting the cooking time (required) --}}
         <div class="form-group mt-2 mb-2">
             <label for="cooking_time">Cooking Time</label>
             <input type="number" class="form-control" name="cooking_time" requied>
         </div>
-        <!-- Input for selecting the cuisine type (required) -->
+        {{-- Input for selecting the cuisine type (required) --}}
         <div class="form-group mt-1 mb-2">
             <label for="cuisine_type">Cuisine Type</label>
             <select class="form-control" id="cuisine_type" name="cuisine_type" required>
@@ -50,12 +50,12 @@
                 <option value="Arabic">Arabic</option>
             </select>
         </div>
-        <!-- Input for the instructions (required) -->
+        {{-- Input for the instructions (required) --}}
         <div class="form-group">
             <label for="instructions">Instructions</label>
             <textarea class="form-control" id="instructions" name="instructions" rows="5" required></textarea>
         </div>
-        <!-- Input for the difficulty level (required) -->
+        {{-- Input for the difficulty level (required) --}}
         <div class="form-group mb-3 mt-1">
             <label for="difficulty">Difficulty Level</label>
             <select class="form-control" id="difficulty" name="difficulty" required>
@@ -65,7 +65,7 @@
                 <option value="hard">Hard</option>
             </select>
         </div>
-        <!-- Submit button -->
+        {{-- Submit button --}}
         <button type="submit" class="btn btn-primary">Submit</button>
     </form>
 </div>

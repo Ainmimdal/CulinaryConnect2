@@ -6,7 +6,7 @@
         <a href="{{ route('dashboard') }}" class="sidebar-item active">
             <i class="fas fa-tachometer-alt"></i> Dashboard
         </a>
-        <!-- Update these routes to match your actual route names -->
+        {{-- Update these routes to match your actual route names --}}
         <a href="{{ route('index') }}" class="sidebar-item">
             <i class="fas fa-utensils"></i> All Recipes
         </a>
