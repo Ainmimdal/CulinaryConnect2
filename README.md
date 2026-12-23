@@ -6,7 +6,7 @@ INFO 4345 Group Project
 
 | Name | Matric No. |
 |---|---|
-| **[FILL IN]** | **[FILL IN]** |
+| Mohamad Imad Addin Bin Ja'far | 2127923 |
 | **[FILL IN]** | **[FILL IN]** |
 | **[FILL IN]** | **[FILL IN]** |
 | **[FILL IN]** | **[FILL IN]** |
