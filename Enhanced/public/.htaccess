@@ -1,0 +1,50 @@
+<IfModule mod_rewrite.c>
+    <IfModule mod_negotiation.c>
+        Options -MultiViews -Indexes
+    </IfModule>
+
+    RewriteEngine On
+
+    # Block hidden files/folders such as .git or .env (but allow .well-known)
+    RewriteRule (^|/)\.(?!well-known/) - [F,L]
+
+    # index.php is the only PHP file that may run (also catches names like evil.php.jpg)
+    RewriteRule ^(?!index\.php$).*\.(php[0-9]?|phtml|phar|pht|phps)(\.|$|/) - [F,L,NC]
+
+    # Uploads moved out of the web root. The old upload folders stay closed.
+    RewriteRule ^uploaded_img_[^/]+(/|$) - [F,L,NC]
+
+    # Handle Authorization Header
+    RewriteCond %{HTTP:Authorization} .
+    RewriteRule .* - [E=HTTP_AUTHORIZATION:%{HTTP:Authorization}]
+
+    # Redirect Trailing Slashes If Not A Folder...
+    RewriteCond %{REQUEST_FILENAME} !-d
+    RewriteCond %{REQUEST_URI} (.+)/$
+    RewriteRule ^ %1 [L,R=301]
+
+    # Send Requests To Front Controller...
+    RewriteCond %{REQUEST_FILENAME} !-d
+    RewriteCond %{REQUEST_FILENAME} !-f
+    RewriteRule ^ index.php [L]
+</IfModule>
+
+# Never serve backup, temp, dump, archive or config style files, even if one is copied here by mistake
+<FilesMatch "(?i)(\.(bak|backup|old|orig|save|swp|swo|tmp|temp|dist|dump|sql|sqlite3?|db|log|zip|tar|gz|tgz|bz2|rar|7z|ini|conf|env)|~)$">
+    <IfModule mod_authz_core.c>
+        Require all denied
+    </IfModule>
+</FilesMatch>
+
+# Security headers for static files. Pages get the same ones (and the CSP) from SecurityHeaders.php,
+# so the PHP copy is removed first to not send them twice.
+<IfModule mod_headers.c>
+    Header onsuccess unset X-Content-Type-Options
+    Header onsuccess unset X-Frame-Options
+    Header onsuccess unset Referrer-Policy
+    Header always set X-Content-Type-Options "nosniff"
+    Header always set X-Frame-Options "DENY"
+    Header always set Referrer-Policy "strict-origin-when-cross-origin"
+    Header always unset X-Powered-By
+    Header onsuccess unset X-Powered-By
+</IfModule>
