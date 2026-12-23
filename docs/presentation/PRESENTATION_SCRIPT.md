@@ -29,6 +29,10 @@ Do this at home, and again 10 minutes before class.
 6. Log in as `admin@demo.test` in a second browser (or a private window) and turn on two-factor with your phone. Then log out. Check that the phone and laptop time are automatic.
 7. Have these files ready on the desktop: a normal food photo, and a text file with `<?php echo 1;` inside, renamed to `shell.jpg`.
 
+8. Keep the backup files open in case something does not work: [demo_backup.mp4](demo_backup.mp4) (2 min 40 s) and [demo_backup.pdf](demo_backup.pdf). They show the original and the enhanced version side by side.
+
+Do not add a recipe in the Original during the demo. Its form sends `easy` but the SQLite database only accepts `Easy`, so it gives an error page. This is an old bug, not a security feature. Use the backup files to show steps 4 and 5.
+
 ## Part 1: Introduction and input validation (Speaker 1, 1.5 minutes)
 
 **Say:** "Our app is CulinaryConnect2, a recipe sharing site made with Laravel. Laravel already has some security, like the CSRF token and escaping. We do not present those. Everything we show today is code we added."
