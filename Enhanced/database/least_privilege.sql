@@ -1,14 +1,16 @@
--- Least-privilege accounts for production (MySQL / MariaDB syntax).
--- Local development uses SQLite, which has no users/GRANTs; use OS file permissions there.
+-- Two database accounts with different rights (MySQL / MariaDB).
+-- `php artisan security:database` runs this file and fills in random passwords.
+-- To do it by hand: replace both CHANGE_ME texts and run it as root.
 
--- 1) Runtime account used by the web app (.env DB_USERNAME): data access only.
-CREATE USER 'culinary_app'@'localhost' IDENTIFIED BY 'CHANGE_ME_STRONG_PASSWORD';
+CREATE DATABASE IF NOT EXISTS culinaryconnect CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
+
+-- 1) The account of the website (DB_USERNAME in .env): it can only read and change data.
+CREATE USER IF NOT EXISTS 'culinary_app'@'localhost';
+ALTER USER 'culinary_app'@'localhost' IDENTIFIED BY 'CHANGE_ME_APP_PASSWORD';
 GRANT SELECT, INSERT, UPDATE, DELETE ON culinaryconnect.* TO 'culinary_app'@'localhost';
--- Deliberately NOT granted: DROP, ALTER, CREATE, INDEX, GRANT OPTION, FILE, SUPER.
+-- Not granted on purpose: CREATE, ALTER, DROP, INDEX, TRIGGER, FILE, GRANT OPTION.
 
--- 2) Separate account used only for `php artisan migrate` during deployment.
-CREATE USER 'culinary_migrate'@'localhost' IDENTIFIED BY 'CHANGE_ME_ANOTHER_PASSWORD';
+-- 2) The account that makes and changes tables. It is only used for migrations.
+CREATE USER IF NOT EXISTS 'culinary_migrate'@'localhost';
+ALTER USER 'culinary_migrate'@'localhost' IDENTIFIED BY 'CHANGE_ME_MIGRATE_PASSWORD';
 GRANT ALL PRIVILEGES ON culinaryconnect.* TO 'culinary_migrate'@'localhost';
-
-FLUSH PRIVILEGES;
--- Verify: SHOW GRANTS FOR 'culinary_app'@'localhost';

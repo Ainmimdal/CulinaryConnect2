@@ -7,8 +7,8 @@ use Illuminate\Database\Connection;
 /**
  * Checks every SQL statement a web request is about to run, before it reaches the database.
  * This is a second layer behind parameterized queries: if somebody adds a raw query with user input
- * by mistake, the usual injection shapes are stopped here. SQLite has no user accounts or GRANT,
- * so this also gives the web app "least privilege": it can never DROP, ALTER, CREATE or ATTACH.
+ * by mistake, the usual injection shapes are stopped here. DROP, ALTER and CREATE are refused too,
+ * the same as the rights of the MySQL account culinary_app (database/least_privilege.sql).
  */
 class QueryFirewall
 {

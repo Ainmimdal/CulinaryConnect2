@@ -34,7 +34,7 @@ CulinaryConnect2, a recipe sharing website.
 
 ## 1. Introduction
 
-CulinaryConnect2 is our web application from INFO 3305. It is made with Laravel 11, Blade, Bootstrap and SQLite. Users can register, add recipes with a picture, search recipes, save favourites, give ratings and write reviews. There is also a dashboard with the totals of the site.
+CulinaryConnect2 is our web application from INFO 3305. It is made with Laravel 11, Blade and Bootstrap. The original version uses a SQLite file as its database, and the enhanced version uses MySQL. Users can register, add recipes with a picture, search recipes, save favourites, give ratings and write reviews. There is also a dashboard with the totals of the site.
 
 The first version worked, but it only had the security that comes with Laravel. Any logged in user could open the dashboard, edit the recipe of another user, and use a password like `password123`. For this project we looked for the weak points and wrote our own security features to fix them.
 
@@ -74,7 +74,7 @@ Most of our new code is in these places:
 | [`Enhanced/resources/js/validation.js`](Enhanced/resources/js/validation.js) | Client side validation |
 | [`Enhanced/config/security.php`](Enhanced/config/security.php) | All settings: roles, limits, times |
 
-How to run it (needs PHP 8.2, Composer and Node.js). In a new clone:
+How to run it (needs PHP 8.2, Composer, Node.js and XAMPP). Start MySQL in the XAMPP Control Panel first. Then, in a new clone:
 
 ```bash
 cd Enhanced
@@ -83,12 +83,12 @@ npm install
 npm run build
 cp .env.example .env
 php artisan key:generate
-php artisan migrate --seed
+php artisan security:database setup --seed
 php artisan security:demo
 php artisan serve
 ```
 
-If Laravel asks to create the SQLite database, answer yes. `security:demo` makes four accounts (`admin@demo.test`, `moderator@demo.test`, `alice@demo.test`, `bob@demo.test`) and prints a new random password for them. We do not write a password in this file on purpose.
+`security:database setup` asks for the MySQL root password (on a new XAMPP it is empty, so just press Enter). It makes the database, its two accounts and the tables, and writes the password of the website account in `.env`. Run it again when there is a new migration. `security:demo` makes four accounts (`admin@demo.test`, `moderator@demo.test`, `alice@demo.test`, `bob@demo.test`) and prints a new random password for them. We do not write a password in this file on purpose.
 
 ## 4. What Laravel already gives and what we added
 
@@ -101,7 +101,7 @@ Laravel has some security built in. We still use it, but we do not count it as o
 | Authorization | `auth` middleware, policy system | Roles and permissions, `permission` middleware, user management with password check, suspension. We also wrote the policies, the original had none |
 | XSS | `{{ }}` escapes output | Content Security Policy with a new nonce for every page, no inline JavaScript, no files from other servers |
 | CSRF | One `@csrf` token per session | Check of where the request comes from, and one-time tokens for dangerous actions |
-| SQL injection | Query builder uses parameters | Query firewall, database account with few rights |
+| SQL injection | Query builder uses parameters | Query firewall, two MySQL accounts with different rights |
 | Database | Migrations, encryption helper | Tamper evident security log with database triggers, encrypted two-factor keys |
 | Files | `public/` folder idea, `image` rule | Private upload folder, check of the file content, removal of GPS data, file integrity check, Apache rules |
 
@@ -415,7 +415,31 @@ You can try it without running the statement:
 Refused: always true condition
 ```
 
-**b) Least privilege.** The website can only use SELECT, INSERT, UPDATE and DELETE. For SQLite, which has no user accounts, the firewall does this. For MySQL or MariaDB we have two accounts in [least_privilege.sql](Enhanced/database/least_privilege.sql), one for the website and one only for migrations. We tested it on MariaDB: `DROP` and `ALTER` were refused for the website account.
+**b) Least privilege.** The original used SQLite, which is only one file. It has no user accounts, so the database cannot limit what the website does. We moved to MySQL and made two accounts ([least_privilege.sql](Enhanced/database/least_privilege.sql)):
+
+| Account | Used for | Rights |
+|---|---|---|
+| `culinary_app` | The website | SELECT, INSERT, UPDATE, DELETE on our database only |
+| `culinary_migrate` | Making and changing tables | All rights, on our database only |
+
+```sql
+GRANT SELECT, INSERT, UPDATE, DELETE ON culinaryconnect.* TO 'culinary_app'@'localhost';
+```
+
+The website never uses root. Our command [SecurityDatabase](Enhanced/app/Console/Commands/SecurityDatabase.php) makes both accounts with random passwords. The password of `culinary_migrate` is not saved anywhere, it is changed every time the command runs. We can also show that MySQL refuses the website account:
+
+```text
+> php artisan security:database check
+Account: culinary_app@localhost
+Read recipes: allowed (5 rows)
+CREATE TABLE security_test (id INT): refused by MySQL
+ALTER TABLE security_test ADD name INT: refused by MySQL
+DROP TABLE security_test: refused by MySQL
+SELECT * FROM mysql.user: refused by MySQL
+The website account can only read and change data.
+```
+
+So even if somebody finds an SQL injection and gets past the firewall, they still cannot delete a table.
 
 **c) Connection.** The MySQL connection cannot run two statements at once or read local files ([database.php](Enhanced/config/database.php)). The password comes from `.env`, which is not in the repository.
 
@@ -512,6 +536,7 @@ We ran both versions next to each other and did the same things in both.
 | Reset password for an unknown email | "We can't find a user" | same answer for every email |
 | Login request with the Origin of another website | processed | 403 |
 | Content Security Policy | none | sent on every page |
+| Drop a table with the website's database account | not limited, SQLite has no accounts | refused by MySQL |
 
 The automated tests are in [Enhanced/tests/Feature](Enhanced/tests/Feature). They use a temporary database, so they do not change your data. Run them with `php artisan test`.
 
@@ -521,6 +546,7 @@ The automated tests are in [Enhanced/tests/Feature](Enhanced/tests/Feature). The
 - The security log shows if a row was changed or removed in the middle, but not if only the last rows were removed.
 - The hashes use `APP_KEY`. Somebody who has the key and can also write to the server could make new ones.
 - An attacker can lock an account for some minutes by typing wrong passwords. That is why the locks are short.
+- The root account of a new XAMPP has no password. On a real server it must have one, and MySQL should only accept connections from the same computer.
 - The website must run on HTTPS in real use. Then `SESSION_SECURE_COOKIE` must be `true`, and the HSTS header is sent automatically.
 
 ## 8. References

@@ -1,19 +1,21 @@
 # Presentation script (10 minutes, no slides)
 
-Everything is shown live in the browser, the terminal and the code. The talk is about 7.5 minutes, so 2.5 minutes are left for questions. It is split in four parts. If your group is smaller, one person takes two parts.
+Everything is shown live in the browser, the terminal and the code. The talk is about 8 minutes, so 2 minutes are left for questions. It is split in four parts. If your group is smaller, one person takes two parts.
 
 ## Before the presentation
 
 Do this at home, and again 10 minutes before class.
 
-1. Open a terminal in `Enhanced`:
+1. Open the XAMPP Control Panel and start **MySQL**. If it is off, the Enhanced website only shows "Something went wrong". Then open a terminal in `Enhanced`:
 
    ```bash
-   php artisan migrate
+   php artisan security:database check
    php artisan security:demo
    php artisan security:files save
    php artisan serve
    ```
+
+   On a laptop that never had the project, first follow the steps in section 3 of the README.
 
    Write down the password that `security:demo` prints. It is new every time you run it, and it also resets locks and two-factor.
 
@@ -69,7 +71,7 @@ Do not add a recipe in the Original during the demo. Its form sends `easy` but t
    It prints 403. **Say:** "The browser always says where a request comes from. If it is not our site we refuse it, even before the token is checked."
 3. Show one `@actionToken` line in `resources/views/profile.blade.php`. **Say:** "Deleting needs a second token. It works for one record, one time."
 
-## Part 4: Database and files (Speaker 4, 2 minutes)
+## Part 4: Database and files (Speaker 4, 2.5 minutes)
 
 1. Terminal:
 
@@ -77,9 +79,16 @@ Do not add a recipe in the Original during the demo. Its form sends `easy` but t
    php artisan security:sql "select * from users where name = '' or '1'='1'"
    ```
 
-   It says refused. **Say:** "All our queries use parameters. This is a second layer, in case a developer makes a mistake later. It also means the website can never drop a table."
-2. As admin, open *Dashboard*, then *Security log*. Point to the wrong logins and the request from evil.test. **Say:** "Every row has a hash of the row before. If somebody changes one row, the chain breaks and this green message becomes red."
-3. Terminal, act like a hacker who adds a file, then check:
+   It says refused. **Say:** "All our queries use parameters. This is a second layer, in case a developer makes a mistake later."
+2. Same terminal:
+
+   ```bash
+   php artisan security:database check
+   ```
+
+   Reading is allowed, but CREATE, ALTER and DROP say *refused by MySQL*. **Say:** "The original used SQLite, which has no user accounts. We moved to MySQL, and the website has its own account that can only read and change data. Even if an attacker gets past everything else, they cannot delete a table."
+3. As admin, open *Dashboard*, then *Security log*. Point to the wrong logins and the request from evil.test. **Say:** "Every row has a hash of the row before. If somebody changes one row, the chain breaks and this green message becomes red."
+4. Terminal, act like a hacker who adds a file, then check:
 
    ```bash
    echo "hello" > public/shell.php
@@ -87,7 +96,7 @@ Do not add a recipe in the Original during the demo. Its form sends `easy` but t
    ```
 
    It says `added: public/shell.php`. Delete the file after this.
-4. **Say:** "Uploads are now outside the web folder with random names. We also remove the GPS position from photos, because the original gave the location of the user to everybody."
+5. **Say:** "Uploads are now outside the web folder with random names. We also remove the GPS position from photos, because the original gave the location of the user to everybody."
 
 **Close:** "The README has the full list with code, and a table with before and after. Thank you, we are ready for questions."
 
@@ -110,6 +119,12 @@ With curl you can, but CSRF needs the browser of the victim, with the cookies of
 
 **Can the query firewall be bypassed?**
 Yes, it only knows the common patterns. That is why parameters are the main protection.
+
+**Why did you change from SQLite to MySQL? Is SQLite not secure?**
+SQLite is not unsafe by itself. But it is one file without user accounts, so the database cannot limit the website. With MySQL we can give the website only the rights it needs. We left the original as it was, so the comparison is fair.
+
+**Is the MySQL account not just a normal MySQL function?**
+GRANT is from MySQL, but Laravel does not set it up. Many projects just use root. We chose the rights, made two accounts, and wrote the command that sets them up and tests them.
 
 **Can an admin delete the security log?**
 Not in the website, and the database triggers refuse it. Somebody with full access to the server could remove the triggers, but changed rows then break the hash chain. Removing only the last rows is not detected.

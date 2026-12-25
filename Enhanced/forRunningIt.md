@@ -3,8 +3,8 @@
 Before getting started, ensure that you have set up the database and installed the necessary dependencies.
 
 1. **Database Setup:**
-   - Create a MySQL database named `recipe_sharing_platform`.
-   - Run migrations using the command: `php artisan migrate`.
+   - Start MySQL in XAMPP.
+   - Run `php artisan security:database setup --seed`. It makes the database, its two accounts and the tables.
 
 2. **Frontend Dependencies:**
    - Install Node.js dependencies by running: `npm install`.

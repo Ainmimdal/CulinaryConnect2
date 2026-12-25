@@ -369,8 +369,9 @@ class CustomSecurityTest extends TestCase
             }
         }
         DB::unprepared('drop trigger security_logs_no_update');
-        DB::table('security_logs')->where('id', 2)->update(['details' => '{"n":9}']);
-        $this->assertSame(2, AuditLog::firstBrokenRow());
+        $second = DB::table('security_logs')->orderBy('id')->skip(1)->value('id');
+        DB::table('security_logs')->where('id', $second)->update(['details' => '{"n":9}']);
+        $this->assertSame((int) $second, AuditLog::firstBrokenRow());
     }
 
     // ---- files ----
